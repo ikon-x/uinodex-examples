@@ -1,0 +1,19 @@
+{
+  "kind": "rest",
+  "description": "Read Tasmota sensor status.",
+  "preset": {
+    "kind": "rest",
+    "baseUrl": "http://tasmota.example",
+    "baseUrlEditable": true,
+    "auth": {
+      "type": "none"
+    },
+    "endpoints": [
+      {
+        "name": "read_sensors",
+        "method": "GET",
+        "path": "/cm?cmnd=Status%2010"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "rest",
+  "description": "Read Home Assistant entity states.",
+  "preset": {
+    "kind": "rest",
+    "baseUrl": "http://home-assistant.example:8123/api",
+    "baseUrlEditable": true,
+    "auth": {
+      "type": "bearer"
+    },
+    "endpoints": [
+      {
+        "name": "get_states",
+        "method": "GET",
+        "path": "/states"
+      }
+    ]
+  }
+}

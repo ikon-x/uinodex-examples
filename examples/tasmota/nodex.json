@@ -1,0 +1,90 @@
+{
+  "nodexVersion": "1",
+  "id": "tasmota",
+  "name": "Tasmota Sensor Panel",
+  "description": "Refresh a sample temperature and humidity reading. The connection template shows how to request sensor status over REST.",
+  "version": 1,
+  "connections": {},
+  "uiNodes": {},
+  "start": "main",
+  "screens": {
+    "main": {
+      "title": "Tasmota sensors",
+      "actions": {
+        "refresh": {
+          "onSuccess": {
+            "set": {
+              "/updated": "!data.updated",
+              "/temperature": "data.updated ? '22.1 °C' : '22.4 °C'",
+              "/humidity": "data.updated ? '48%' : '50%'",
+              "/status": "'Sample reading updated'"
+            }
+          }
+        }
+      },
+      "surface": {
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "dataModel": {
+          "updated": false,
+          "temperature": "22.1 °C",
+          "humidity": "48%",
+          "status": "Initial sample"
+        },
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "heading",
+              "temperature",
+              "humidity",
+              "status",
+              "refresh"
+            ]
+          },
+          {
+            "id": "heading",
+            "component": "Text",
+            "text": "# Hallway sensor"
+          },
+          {
+            "id": "temperature",
+            "component": "Text",
+            "text": {
+              "@path": "/temperature"
+            }
+          },
+          {
+            "id": "humidity",
+            "component": "Text",
+            "text": {
+              "@path": "/humidity"
+            }
+          },
+          {
+            "id": "status",
+            "component": "Text",
+            "text": {
+              "@path": "/status"
+            }
+          },
+          {
+            "id": "refresh",
+            "component": "Button",
+            "child": "refresh_label",
+            "action": {
+              "event": {
+                "name": "refresh"
+              }
+            }
+          },
+          {
+            "id": "refresh_label",
+            "component": "Text",
+            "text": "Refresh reading"
+          }
+        ]
+      }
+    }
+  }
+}

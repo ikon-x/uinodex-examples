@@ -1,0 +1,9 @@
+{
+  "author": "devburak",
+  "tryIt": "Run Movie mode and check that the ceiling light turns off and the thermostat shows 22 °C.",
+  "minNodexFormat": 12,
+  "connections": [
+    "connection.mcp.json",
+    "connection.rest.json"
+  ]
+}

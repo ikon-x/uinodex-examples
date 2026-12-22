@@ -1,0 +1,8 @@
+{
+  "kind": "rss",
+  "description": "Read a public RSS or Atom feed.",
+  "preset": {
+    "kind": "rss",
+    "url": "https://feeds.example/updates.xml"
+  }
+}

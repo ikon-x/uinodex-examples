@@ -1,0 +1,64 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "counter",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "counter",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "counter",
+            "increment"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "# A2UI counter"
+        },
+        {
+          "id": "counter",
+          "component": "Text",
+          "text": {
+            "@path": "/label"
+          }
+        },
+        {
+          "id": "increment",
+          "component": "Button",
+          "child": "increment_label",
+          "action": {
+            "event": {
+              "name": "increment"
+            }
+          }
+        },
+        {
+          "id": "increment_label",
+          "component": "Text",
+          "text": "Add one"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "counter",
+      "path": "/",
+      "value": {
+        "count": 0,
+        "label": "Count: 0"
+      }
+    }
+  }
+]

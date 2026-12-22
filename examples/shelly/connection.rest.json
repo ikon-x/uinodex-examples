@@ -1,0 +1,19 @@
+{
+  "kind": "rest",
+  "description": "Read Shelly Gen2+ device status.",
+  "preset": {
+    "kind": "rest",
+    "baseUrl": "http://shelly.example/rpc",
+    "baseUrlEditable": true,
+    "auth": {
+      "type": "none"
+    },
+    "endpoints": [
+      {
+        "name": "get_status",
+        "method": "GET",
+        "path": "/Shelly.GetStatus"
+      }
+    ]
+  }
+}

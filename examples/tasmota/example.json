@@ -1,0 +1,8 @@
+{
+  "author": "devburak",
+  "tryIt": "Click Refresh reading and check that the temperature changes from 22.1 °C to 22.4 °C.",
+  "minNodexFormat": 1,
+  "connections": [
+    "connection.rest.json"
+  ]
+}

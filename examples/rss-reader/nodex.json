@@ -1,0 +1,284 @@
+{
+  "nodexVersion": "1",
+  "id": "rss-reader",
+  "name": "Personal RSS reader",
+  "version": 1,
+  "defaultLanguage": "en",
+  "connections": {},
+  "start": "feed",
+  "strings": {
+    "en": {
+      "screen.feed.title": "My feeds",
+      "screen.story.title": "Story",
+      "heading": "Morning briefing",
+      "sub": "Tap any story to open its detail screen",
+      "s1Title": "Local-first mobile apps without WebViews",
+      "s1Meta": "Design Engineering · 4 min",
+      "s1Body": "Declarative UI trees let apps render real native controls with zero downloaded JavaScript while keeping accessibility and themes consistent.",
+      "s2Title": "OAuth 2.1 for remote MCP servers",
+      "s2Meta": "Protocol Weekly · 6 min",
+      "s2Body": "Dynamic client registration and PKCE make it straightforward for AI agents to request scoped permissions without pasting static tokens.",
+      "s3Title": "Home energy tips for smart thermostats",
+      "s3Meta": "Smart Home Journal · 3 min",
+      "s3Body": "Pairing room sensors with one-tap evening scenes cuts peak heating and cooling loads automatically.",
+      "back": "Back to feed"
+    },
+    "tr": {
+      "screen.feed.title": "Akışlarım",
+      "screen.story.title": "Haber",
+      "heading": "Sabah özeti",
+      "sub": "Detay ekranını açmak için bir yazıya dokunun",
+      "s1Title": "WebView olmadan yerel mobil arayüzler",
+      "s1Meta": "Tasarım Mühendisliği · 4 dk",
+      "s1Body": "Bildirimsel UI ağaçları, indirilmiş kod olmadan gerçek yerel bileşenlerle hızlı ve erişilebilir ekranlar çizmenizi sağlar.",
+      "s2Title": "Uzak MCP sunucuları için OAuth 2.1",
+      "s2Meta": "Protokol Haftalık · 6 dk",
+      "s2Body": "PKCE ve dinamik istemci kaydı sayesinde yapay zekâ ajanları statik anahtar kopyalamadan güvenli izinlerle bağlanır.",
+      "s3Title": "Akıllı termostatlarla enerji tasarrufu",
+      "s3Meta": "Akıllı Ev Günlüğü · 3 dk",
+      "s3Body": "Oda sensörlerini tek dokunuşlu akşam sahneleriyle birleştirmek klima ve ısıtma tüketimini belirgin azaltır.",
+      "back": "Listeye dön"
+    },
+    "es": {
+      "screen.feed.title": "Mis feeds",
+      "screen.story.title": "Artículo",
+      "heading": "Resumen diario",
+      "sub": "Toca cualquier artículo para abrir su pantalla de detalle",
+      "s1Title": "Apps móviles nativas sin WebViews",
+      "s1Meta": "Ingeniería de Diseño · 4 min",
+      "s1Body": "Los árboles de UI declarativos dibujan controles nativos reales sin descargar código, manteniendo accesibilidad y temas consistentes.",
+      "s2Title": "OAuth 2.1 para servidores MCP remotos",
+      "s2Meta": "Protocol Weekly · 6 min",
+      "s2Body": "PKCE y el registro dinámico permiten a los agentes de IA pedir permisos concretos sin copiar tokens estáticos.",
+      "s3Title": "Consejos de ahorro con termostatos inteligentes",
+      "s3Meta": "Smart Home Journal · 3 min",
+      "s3Body": "Combinar sensores de habitación con escenas de un toque reduce el consumo eléctrico de forma automática.",
+      "back": "Volver a la lista"
+    }
+  },
+  "screens": {
+    "feed": {
+      "title": "My feeds",
+      "actions": {
+        "openStory1": {
+          "onSuccess": {
+            "navigate": {
+              "screen": "story",
+              "params": {
+                "title": "data.i18n.s1Title",
+                "meta": "data.i18n.s1Meta",
+                "body": "data.i18n.s1Body"
+              }
+            }
+          }
+        },
+        "openStory2": {
+          "onSuccess": {
+            "navigate": {
+              "screen": "story",
+              "params": {
+                "title": "data.i18n.s2Title",
+                "meta": "data.i18n.s2Meta",
+                "body": "data.i18n.s2Body"
+              }
+            }
+          }
+        },
+        "openStory3": {
+          "onSuccess": {
+            "navigate": {
+              "screen": "story",
+              "params": {
+                "title": "data.i18n.s3Title",
+                "meta": "data.i18n.s3Meta",
+                "body": "data.i18n.s3Body"
+              }
+            }
+          }
+        }
+      },
+      "surface": {
+        "catalogId": "https://uinodex.app/catalogs/v1/catalog.json",
+        "dataModel": {},
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "head",
+              "sub",
+              "card"
+            ]
+          },
+          {
+            "id": "head",
+            "component": "Heading",
+            "level": 1,
+            "text": {
+              "@path": "/i18n/heading"
+            }
+          },
+          {
+            "id": "sub",
+            "component": "Text",
+            "variant": "caption",
+            "text": {
+              "@path": "/i18n/sub"
+            }
+          },
+          {
+            "id": "card",
+            "component": "Card",
+            "child": "listCol"
+          },
+          {
+            "id": "listCol",
+            "component": "Column",
+            "children": [
+              "item1",
+              "item2",
+              "item3"
+            ]
+          },
+          {
+            "id": "item1",
+            "component": "ListItem",
+            "leadingIcon": "bookmark",
+            "title": {
+              "@path": "/i18n/s1Title"
+            },
+            "subtitle": {
+              "@path": "/i18n/s1Meta"
+            },
+            "action": {
+              "event": {
+                "name": "openStory1"
+              }
+            }
+          },
+          {
+            "id": "item2",
+            "component": "ListItem",
+            "leadingIcon": "link",
+            "title": {
+              "@path": "/i18n/s2Title"
+            },
+            "subtitle": {
+              "@path": "/i18n/s2Meta"
+            },
+            "action": {
+              "event": {
+                "name": "openStory2"
+              }
+            }
+          },
+          {
+            "id": "item3",
+            "component": "ListItem",
+            "leadingIcon": "bolt",
+            "title": {
+              "@path": "/i18n/s3Title"
+            },
+            "subtitle": {
+              "@path": "/i18n/s3Meta"
+            },
+            "action": {
+              "event": {
+                "name": "openStory3"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "story": {
+      "title": "Story",
+      "params": {
+        "title": {
+          "description": "Story title",
+          "default": ""
+        },
+        "meta": {
+          "description": "Feed and reading time",
+          "default": ""
+        },
+        "body": {
+          "description": "Story body",
+          "default": ""
+        }
+      },
+      "actions": {
+        "goBack": {
+          "onSuccess": {
+            "navigate": {
+              "back": true
+            }
+          }
+        }
+      },
+      "surface": {
+        "catalogId": "https://uinodex.app/catalogs/v1/catalog.json",
+        "dataModel": {},
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "meta",
+              "title",
+              "bodyCard",
+              "backBtn"
+            ]
+          },
+          {
+            "id": "meta",
+            "component": "Text",
+            "variant": "caption",
+            "text": {
+              "@path": "/params/meta"
+            }
+          },
+          {
+            "id": "title",
+            "component": "Heading",
+            "level": 2,
+            "text": {
+              "@path": "/params/title"
+            }
+          },
+          {
+            "id": "bodyCard",
+            "component": "Card",
+            "child": "bodyText"
+          },
+          {
+            "id": "bodyText",
+            "component": "Text",
+            "text": {
+              "@path": "/params/body"
+            }
+          },
+          {
+            "id": "backBtn",
+            "component": "Button",
+            "variant": "secondary",
+            "child": "backLabel",
+            "action": {
+              "event": {
+                "name": "goBack"
+              }
+            }
+          },
+          {
+            "id": "backLabel",
+            "component": "Text",
+            "text": {
+              "@path": "/i18n/back"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "description": "Browse a sample RSS feed and open a story in a second screen."
+}

@@ -1,0 +1,8 @@
+{
+  "author": "devburak",
+  "tryIt": "Open any story, then use Back to feed to return to the article list.",
+  "minNodexFormat": 12,
+  "connections": [
+    "connection.rss.json"
+  ]
+}

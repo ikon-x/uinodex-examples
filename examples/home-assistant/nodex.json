@@ -1,0 +1,301 @@
+{
+  "nodexVersion": "1",
+  "id": "home-assistant",
+  "name": "Home Assistant",
+  "version": 1,
+  "defaultLanguage": "en",
+  "connections": {},
+  "start": "living-room",
+  "strings": {
+    "en": {
+      "screen.living-room.title": "Living room",
+      "heading": "Living room",
+      "subtitle": "Tap tiles, drag the AC slider or run a scene",
+      "ceiling": "Ceiling light",
+      "ceilingDetail": "Dimmer · 32 W",
+      "floorLamp": "Floor lamp",
+      "floorLampDetail": "Warm white",
+      "ac": "Air conditioner",
+      "tempLabel": "Temperature",
+      "powerLabel": "Power now",
+      "scenes": "Scenes",
+      "movie": "Movie mode",
+      "movieCap": "Dim lights · 22°C",
+      "allOff": "Leaving home",
+      "allOffCap": "Turn off lights",
+      "movieNote": "Movie mode active: ceiling off, floor lamp on, AC at 22°C.",
+      "offNote": "All living room lights switched off."
+    },
+    "tr": {
+      "screen.living-room.title": "Salon",
+      "heading": "Salon",
+      "subtitle": "Kartlara dokunun, klimayı ayarlayın veya sahne çalıştırın",
+      "ceiling": "Tavan ışığı",
+      "ceilingDetail": "Dimmer · 32 W",
+      "floorLamp": "Lambader",
+      "floorLampDetail": "Sıcak beyaz",
+      "ac": "Klima hedefi",
+      "tempLabel": "Sıcaklık",
+      "powerLabel": "Anlık güç",
+      "scenes": "Sahneler",
+      "movie": "Film modu",
+      "movieCap": "Işıkları kıs · 22°C",
+      "allOff": "Evden çık",
+      "allOffCap": "Işıkları kapat",
+      "movieNote": "Film modu aktif: tavan kapalı, lambader açık, klima 22°C.",
+      "offNote": "Salondaki tüm ışıklar kapatıldı."
+    },
+    "es": {
+      "screen.living-room.title": "Salón",
+      "heading": "Salón",
+      "subtitle": "Toca los controles, ajusta el aire o activa una escena",
+      "ceiling": "Luz de techo",
+      "ceilingDetail": "Regulador · 32 W",
+      "floorLamp": "Lámpara de pie",
+      "floorLampDetail": "Blanco cálido",
+      "ac": "Aire acondicionado",
+      "tempLabel": "Temperatura",
+      "powerLabel": "Potencia",
+      "scenes": "Escenas",
+      "movie": "Modo cine",
+      "movieCap": "Luz tenue · 22°C",
+      "allOff": "Salir de casa",
+      "allOffCap": "Apagar luces",
+      "movieNote": "Modo cine activo: techo apagado, lámpara encendida, aire a 22°C.",
+      "offNote": "Todas las luces del salón están apagadas."
+    }
+  },
+  "screens": {
+    "living-room": {
+      "title": "Living room",
+      "actions": {
+        "sceneMovie": {
+          "onSuccess": {
+            "set": {
+              "/devices/ceiling": "false",
+              "/devices/lamp": "true",
+              "/devices/ac": "22",
+              "/sensors/power": "'48'",
+              "/ui/notice": "data.i18n.movieNote",
+              "/ui/hasNotice": "true"
+            }
+          }
+        },
+        "sceneOff": {
+          "onSuccess": {
+            "set": {
+              "/devices/ceiling": "false",
+              "/devices/lamp": "false",
+              "/sensors/power": "'12'",
+              "/ui/notice": "data.i18n.offNote",
+              "/ui/hasNotice": "true"
+            }
+          }
+        }
+      },
+      "surface": {
+        "catalogId": "https://uinodex.app/catalogs/v1/catalog.json",
+        "dataModel": {
+          "devices": {
+            "ceiling": true,
+            "lamp": false,
+            "ac": 23
+          },
+          "sensors": {
+            "temp": "22.4",
+            "power": "84"
+          },
+          "ui": {
+            "notice": "",
+            "hasNotice": false
+          }
+        },
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "head",
+              "sub",
+              "devicesRow",
+              "acDimmer",
+              "sensorsRow",
+              "scenesTitle",
+              "scenesRow",
+              "notice"
+            ]
+          },
+          {
+            "id": "head",
+            "component": "Heading",
+            "level": 1,
+            "text": {
+              "@path": "/i18n/heading"
+            }
+          },
+          {
+            "id": "sub",
+            "component": "Text",
+            "variant": "caption",
+            "text": {
+              "@path": "/i18n/subtitle"
+            }
+          },
+          {
+            "id": "devicesRow",
+            "component": "Row",
+            "children": [
+              "ceilingTile",
+              "lampTile"
+            ]
+          },
+          {
+            "id": "ceilingTile",
+            "component": "DeviceTile",
+            "variant": "tile",
+            "weight": 1,
+            "icon": "lightbulb",
+            "name": {
+              "@path": "/i18n/ceiling"
+            },
+            "detail": {
+              "@path": "/i18n/ceilingDetail"
+            },
+            "on": {
+              "@path": "/devices/ceiling"
+            }
+          },
+          {
+            "id": "lampTile",
+            "component": "DeviceTile",
+            "variant": "tile",
+            "weight": 1,
+            "icon": "lightbulb",
+            "name": {
+              "@path": "/i18n/floorLamp"
+            },
+            "detail": {
+              "@path": "/i18n/floorLampDetail"
+            },
+            "on": {
+              "@path": "/devices/lamp"
+            }
+          },
+          {
+            "id": "acDimmer",
+            "component": "Dimmer",
+            "icon": "thermostat",
+            "label": {
+              "@path": "/i18n/ac"
+            },
+            "min": 18,
+            "max": 28,
+            "step": 1,
+            "unit": "°C",
+            "value": {
+              "@path": "/devices/ac"
+            }
+          },
+          {
+            "id": "sensorsRow",
+            "component": "Row",
+            "children": [
+              "tempSensor",
+              "powerSensor"
+            ]
+          },
+          {
+            "id": "tempSensor",
+            "component": "SensorTile",
+            "weight": 1,
+            "icon": "thermostat",
+            "label": {
+              "@path": "/i18n/tempLabel"
+            },
+            "value": {
+              "@path": "/sensors/temp"
+            },
+            "unit": "°C"
+          },
+          {
+            "id": "powerSensor",
+            "component": "SensorTile",
+            "weight": 1,
+            "icon": "bolt",
+            "label": {
+              "@path": "/i18n/powerLabel"
+            },
+            "value": {
+              "@path": "/sensors/power"
+            },
+            "unit": "W",
+            "tone": "success"
+          },
+          {
+            "id": "scenesTitle",
+            "component": "Heading",
+            "level": 3,
+            "text": {
+              "@path": "/i18n/scenes"
+            }
+          },
+          {
+            "id": "scenesRow",
+            "component": "Row",
+            "children": [
+              "movieBtn",
+              "offBtn"
+            ]
+          },
+          {
+            "id": "movieBtn",
+            "component": "SceneButton",
+            "weight": 1,
+            "tone": "primary",
+            "icon": "movie",
+            "label": {
+              "@path": "/i18n/movie"
+            },
+            "caption": {
+              "@path": "/i18n/movieCap"
+            },
+            "action": {
+              "event": {
+                "name": "sceneMovie"
+              }
+            }
+          },
+          {
+            "id": "offBtn",
+            "component": "SceneButton",
+            "weight": 1,
+            "icon": "power",
+            "label": {
+              "@path": "/i18n/allOff"
+            },
+            "caption": {
+              "@path": "/i18n/allOffCap"
+            },
+            "action": {
+              "event": {
+                "name": "sceneOff"
+              }
+            }
+          },
+          {
+            "id": "notice",
+            "component": "Callout",
+            "tone": "success",
+            "message": {
+              "@path": "/ui/notice"
+            },
+            "visible": {
+              "@path": "/ui/hasNotice"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "description": "Adjust the lights and thermostat or run a scene using a sample living room."
+}

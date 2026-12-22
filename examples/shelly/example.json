@@ -1,0 +1,8 @@
+{
+  "author": "devburak",
+  "tryIt": "Click Change load and check that the active power changes from 31 W to 146 W.",
+  "minNodexFormat": 1,
+  "connections": [
+    "connection.rest.json"
+  ]
+}

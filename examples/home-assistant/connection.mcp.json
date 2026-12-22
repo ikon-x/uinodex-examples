@@ -1,0 +1,11 @@
+{
+  "kind": "mcp",
+  "description": "Home Assistant MCP Server integration.",
+  "preset": {
+    "kind": "mcp",
+    "url": "http://home-assistant.example:8123/api/mcp",
+    "auth": {
+      "type": "bearer"
+    }
+  }
+}

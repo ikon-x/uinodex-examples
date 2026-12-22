@@ -1,0 +1,90 @@
+{
+  "nodexVersion": "1",
+  "id": "shelly",
+  "name": "Shelly Energy Monitor",
+  "description": "Switch between sample readings for a Shelly Gen2+ power meter. The connection template reads device status over REST.",
+  "version": 1,
+  "connections": {},
+  "uiNodes": {},
+  "start": "main",
+  "screens": {
+    "main": {
+      "title": "Shelly energy",
+      "actions": {
+        "cycle": {
+          "onSuccess": {
+            "set": {
+              "/peak": "!data.peak",
+              "/activePower": "data.peak ? '31 W' : '146 W'",
+              "/totalEnergy": "data.peak ? '0.42 kWh' : '0.48 kWh'",
+              "/reading": "data.peak ? 'Standby sample' : 'Active sample'"
+            }
+          }
+        }
+      },
+      "surface": {
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "dataModel": {
+          "peak": false,
+          "activePower": "31 W",
+          "totalEnergy": "0.42 kWh",
+          "reading": "Standby sample"
+        },
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "heading",
+              "reading",
+              "power",
+              "energy",
+              "cycle"
+            ]
+          },
+          {
+            "id": "heading",
+            "component": "Text",
+            "text": "# Desk power meter"
+          },
+          {
+            "id": "reading",
+            "component": "Text",
+            "text": {
+              "@path": "/reading"
+            }
+          },
+          {
+            "id": "power",
+            "component": "Text",
+            "text": {
+              "@path": "/activePower"
+            }
+          },
+          {
+            "id": "energy",
+            "component": "Text",
+            "text": {
+              "@path": "/totalEnergy"
+            }
+          },
+          {
+            "id": "cycle",
+            "component": "Button",
+            "child": "cycle_label",
+            "action": {
+              "event": {
+                "name": "cycle"
+              }
+            }
+          },
+          {
+            "id": "cycle_label",
+            "component": "Text",
+            "text": "Change load"
+          }
+        ]
+      }
+    }
+  }
+}

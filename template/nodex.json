@@ -1,0 +1,70 @@
+{
+  "nodexVersion": "1",
+  "id": "my-example",
+  "name": "My Example",
+  "description": "See how a Button event updates a bound Text using the standard A2UI 1.0 Basic Catalog.",
+  "version": 1,
+  "connections": {},
+  "uiNodes": {},
+  "start": "main",
+  "screens": {
+    "main": {
+      "title": "A2UI counter",
+      "actions": {
+        "increment": {
+          "onSuccess": {
+            "set": {
+              "/count": "data.count + 1",
+              "/label": "'Count: ' + string(data.count + 1)"
+            }
+          }
+        }
+      },
+      "surface": {
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "dataModel": {
+          "count": 0,
+          "label": "Count: 0"
+        },
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "heading",
+              "counter",
+              "increment"
+            ]
+          },
+          {
+            "id": "heading",
+            "component": "Text",
+            "text": "# A2UI counter"
+          },
+          {
+            "id": "counter",
+            "component": "Text",
+            "text": {
+              "@path": "/label"
+            }
+          },
+          {
+            "id": "increment",
+            "component": "Button",
+            "child": "increment_label",
+            "action": {
+              "event": {
+                "name": "increment"
+              }
+            }
+          },
+          {
+            "id": "increment_label",
+            "component": "Text",
+            "text": "Add one"
+          }
+        ]
+      }
+    }
+  }
+}

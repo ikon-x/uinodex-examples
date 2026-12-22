@@ -1,0 +1,15 @@
+{
+  "name": "uinodex-examples",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "gallery": "node scripts/check.mjs --gallery"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  }
+}
