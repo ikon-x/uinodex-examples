@@ -36,6 +36,6 @@ Install the [UINodex Claude or Codex plugin](https://github.com/devburak/uinodex
 
 ## Contribute
 
-Add a Nodex, an A2UI fixture or a connection template. Start with the [example template](template), follow the [pull request guide](CONTRIBUTING.md), or [suggest an example](https://github.com/devburak/uinodex-examples/issues/new?template=example-idea.md). Reviewers can include merged examples in the next UINodex gallery update.
+Add a Nodex, an A2UI fixture or a connection template. Start with the [example template](template), follow the [pull request guide](CONTRIBUTING.md), or [suggest an example](https://github.com/ikon-x/uinodex-examples/issues/new?template=example-idea.md). Reviewers can include merged examples in the next UINodex gallery update.
 
 The examples, Nodex schema and validation scripts use the [MIT license](LICENSE). The checked-in catalog includes A2UI definitions from `@a2ui/web_core` 0.17.0 under the [Apache 2.0 license](schemas/A2UI-LICENSE). UINodex adds components and properties to those definitions.
