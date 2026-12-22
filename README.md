@@ -12,7 +12,7 @@ Runnable [A2UI 1.0](https://a2ui.org/) screens and example Nodex apps for UINode
 
 ## Test the A2UI 1.0 client
 
-1. Open the [Basic Counter](https://uinodex.com/examples/a2ui-basic-counter) and select **Add one**. The rendered text changes from **Count: 0** to **Count: 1**. Select **Restart** to reset it.
+1. Open the [Basic Counter](https://uinodex.com/examples/a2ui-basic-counter) and select **Add one**. The rendered text changes from **Count: 0** to **Count: 1**. Select **Start over** to reset it.
 2. Open [the A2UI message fixture](examples/a2ui-basic-counter/surface.a2ui.json) to inspect `createSurface`, `updateComponents` and `updateDataModel`. It uses the standard Basic Catalog. The [update fixture](examples/a2ui-basic-counter/increment.a2ui.json) shows the data-model change after one increment.
 3. Download [the Nodex](examples/a2ui-basic-counter/nodex.json), change a label and load it into [Try your JSON](https://uinodex.com/examples/try). The Nodex wraps the A2UI surface and handles the Button event locally. To compare with another A2UI client, send that client the message fixtures.
 
@@ -38,4 +38,4 @@ Install the [UINodex Claude or Codex plugin](https://github.com/devburak/uinodex
 
 Add a Nodex, an A2UI fixture or a connection template. Start with the [example template](template), follow the [pull request guide](CONTRIBUTING.md), or [suggest an example](https://github.com/devburak/uinodex-examples/issues/new?template=example-idea.md). Reviewers can include merged examples in the next UINodex gallery update.
 
-The examples, schemas and validation scripts in this repository are available under the [MIT license](LICENSE).
+The examples, Nodex schema and validation scripts use the [MIT license](LICENSE). The checked-in catalog includes A2UI definitions from `@a2ui/web_core` 0.17.0 under the [Apache 2.0 license](schemas/A2UI-LICENSE). UINodex adds components and properties to those definitions.
