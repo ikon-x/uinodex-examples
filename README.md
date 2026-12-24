@@ -1,16 +1,26 @@
 # UINodex Examples
 
-Runnable [A2UI 1.0](https://a2ui.org/) screens and example Nodex apps for UINodex, a React Native A2UI client. Open an example in the [web Player](https://uinodex.com/examples) and interact with it. The Player uses sample data and requires no account, device or API key.
+Native mobile screens for Home Assistant, Shelly, Tasmota and RSS, written as JSON. **[Try them in your browser](https://uinodex.com/examples)**: no account, device or API key needed.
 
-| Example | Try in Player | Source |
-| --- | --- | --- |
-| A2UI 1.0 Basic Counter | [Increment a counter](https://uinodex.com/examples/a2ui-basic-counter) | [Nodex and A2UI messages](examples/a2ui-basic-counter) |
-| Home Assistant | [Adjust lights and run a scene](https://uinodex.com/examples/home-assistant) | [Nodex, MCP and REST templates](examples/home-assistant) |
-| Tasmota | [Refresh a sensor reading](https://uinodex.com/examples/tasmota) | [Nodex and REST template](examples/tasmota) |
-| Shelly | [Change a sample power load](https://uinodex.com/examples/shelly) | [Nodex and REST template](examples/shelly) |
-| RSS reader | [Open a story from a feed](https://uinodex.com/examples/rss-reader) | [Nodex and RSS template](examples/rss-reader) |
-| Water Tracker | [Load its JSON](https://uinodex.com/examples/try) and fill a Lottie glass | [Nodex](examples/water-tracker) |
-| Parking Assistant | [Load its JSON](https://uinodex.com/examples/try) and run a parking meter | [Nodex](examples/parking-assistant) |
+[![Tapping Movie mode and Leaving home runs the scene actions shown in the JSON: lights, air conditioner and power readings change](media/demo.gif)](https://uinodex.com/examples/home-assistant)
+
+The recording shows the [Home Assistant example](examples/home-assistant) with sample data in the web Player. Each tap runs the action highlighted in its JSON.
+
+These are [A2UI 1.0](https://a2ui.org/) screens for [UINodex](https://uinodex.com), a React Native A2UI client. In the [Android app](https://play.google.com/store/apps/details?id=com.uinodex.app) the same JSON renders with native components, never a WebView, and can connect to your own services.
+
+## Examples
+
+| | Example | Try in Player | Source |
+| --- | --- | --- | --- |
+| [<img src="media/home-assistant.png" width="130" alt="Home Assistant example screen">](https://uinodex.com/examples/home-assistant) | **Home Assistant** | [Adjust lights and run a scene](https://uinodex.com/examples/home-assistant) | [Nodex, MCP and REST templates](examples/home-assistant) |
+| [<img src="media/shelly.png" width="130" alt="Shelly example screen">](https://uinodex.com/examples/shelly) | **Shelly** | [Change a sample power load](https://uinodex.com/examples/shelly) | [Nodex and REST template](examples/shelly) |
+| [<img src="media/tasmota.png" width="130" alt="Tasmota example screen">](https://uinodex.com/examples/tasmota) | **Tasmota** | [Refresh a sensor reading](https://uinodex.com/examples/tasmota) | [Nodex and REST template](examples/tasmota) |
+| [<img src="media/rss-reader.png" width="130" alt="RSS reader example screen">](https://uinodex.com/examples/rss-reader) | **RSS reader** | [Open a story from a feed](https://uinodex.com/examples/rss-reader) | [Nodex and RSS template](examples/rss-reader) |
+| [<img src="media/water-tracker.png" width="130" alt="Water Tracker example screen">](examples/water-tracker) | **Water Tracker** | [Load its JSON](https://uinodex.com/examples/try) and fill a Lottie glass | [Nodex](examples/water-tracker) |
+| [<img src="media/parking-assistant.png" width="130" alt="Parking Assistant example screen">](examples/parking-assistant) | **Parking Assistant** | [Load its JSON](https://uinodex.com/examples/try) and run a parking meter | [Nodex](examples/parking-assistant) |
+| [<img src="media/a2ui-basic-counter.png" width="130" alt="A2UI 1.0 Basic Counter example screen">](https://uinodex.com/examples/a2ui-basic-counter) | **A2UI 1.0 Basic Counter** | [Increment a counter](https://uinodex.com/examples/a2ui-basic-counter) | [Nodex and A2UI messages](examples/a2ui-basic-counter) |
+
+Want to see your device or service here? [Suggest an example](https://github.com/ikon-x/uinodex-examples/issues/new?template=example-idea.md) or [contribute one](CONTRIBUTING.md). The [gallery](https://uinodex.com/examples) credits each author with a link to their GitHub profile.
 
 ## Test the A2UI 1.0 client
 
