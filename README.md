@@ -9,6 +9,8 @@ Runnable [A2UI 1.0](https://a2ui.org/) screens and example Nodex apps for UINode
 | Tasmota | [Refresh a sensor reading](https://uinodex.com/examples/tasmota) | [Nodex and REST template](examples/tasmota) |
 | Shelly | [Change a sample power load](https://uinodex.com/examples/shelly) | [Nodex and REST template](examples/shelly) |
 | RSS reader | [Open a story from a feed](https://uinodex.com/examples/rss-reader) | [Nodex and RSS template](examples/rss-reader) |
+| Water Tracker | [Load its JSON](https://uinodex.com/examples/try) and fill a Lottie glass | [Nodex](examples/water-tracker) |
+| Parking Assistant | [Load its JSON](https://uinodex.com/examples/try) and run a parking meter | [Nodex](examples/parking-assistant) |
 
 ## Test the A2UI 1.0 client
 
