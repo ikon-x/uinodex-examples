@@ -1,0 +1,801 @@
+{
+  "nodexVersion": "1",
+  "id": "water-tracker",
+  "name": "Water Tracker",
+  "description": "Tap to log a glass of water and watch a Lottie glass fill up to 8 a day. The count stays on the device.",
+  "icon": {"glyph": {"svgPath": "M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2z"}, "color": "#0284C7"},
+  "version": 1,
+  "connections": {},
+  "memory": {
+    "water": {
+      "description": "Glasses drunk today and the day they belong to",
+      "default": {"day": "", "count": 0}
+    }
+  },
+  "start": "today",
+  "screens": {
+    "today": {
+      "title": "Water Tracker",
+      "description": "Count the glasses you drank today.",
+      "onMount": ["tick"],
+      "onResume": ["tick"],
+      "computed": {
+        "/view/count": "data.memory.water.day == data.ui.today ? data.memory.water.count : 0",
+        "/view/progress": "double(data.view.count) / 8.0",
+        "/view/label": "string(data.view.count) + ' / 8 ' + data.i18n.glasses",
+        "/view/isEmpty": "data.view.count == 0",
+        "/view/hasAny": "data.view.count > 0",
+        "/view/canDrink": "data.view.count < 8",
+        "/view/showGlass": "!data.ui.celebrate",
+        "/view/showDone": "data.view.count >= 8 && !data.ui.celebrate"
+      },
+      "actions": {
+        "tick": {"onSuccess": {"set": {"/ui/today": "localDate(now)"}}},
+        "drink": {
+          "when": "data.view.count < 8",
+          "onSuccess": {
+            "set": {
+              "/ui/today": "localDate(now)",
+              "/memory/water": "{'day': localDate(now), 'count': (data.memory.water.day == localDate(now) ? data.memory.water.count : 0) + 1}",
+              "/ui/celebrate": "data.memory.water.day == localDate(now) && data.memory.water.count == 7"
+            },
+            "run": [{"action": "goalReached", "when": "data.ui.celebrate"}],
+            "haptic": "light"
+          }
+        },
+        "goalReached": {"onSuccess": {"haptic": "success", "sound": "complete"}},
+        "undo": {
+          "when": "data.view.count > 0",
+          "onSuccess": {
+            "set": {
+              "/memory/water": "{'day': data.ui.today, 'count': data.view.count - 1}",
+              "/ui/celebrate": "false"
+            },
+            "haptic": "selection"
+          }
+        },
+        "celebrationDone": {"onSuccess": {"set": {"/ui/celebrate": "false"}}}
+      },
+      "surface": {
+        "catalogId": "https://uinodex.app/catalogs/v1/catalog.json",
+        "dataModel": {"ui": {"today": "", "celebrate": false}},
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "glassRow",
+              "partyRow",
+              "count",
+              "startRow",
+              "done",
+              "drinkButton",
+              "undoButton"
+            ],
+            "style": {"padding": "lg", "gap": "lg"}
+          },
+          {"id": "title", "component": "Heading", "level": 1, "text": {"@path": "/i18n/heading"}},
+          {
+            "id": "glassRow",
+            "component": "Row",
+            "justify": "center",
+            "visible": {"@path": "/view/showGlass"},
+            "children": ["glass"]
+          },
+          {
+            "id": "glass",
+            "component": "Animation",
+            "width": 220,
+            "height": 264,
+            "progress": {"@path": "/view/progress"},
+            "description": {"@path": "/i18n/glassLabel"},
+            "source": {
+              "v": "5.7.4",
+              "nm": "glass",
+              "fr": 30,
+              "ip": 0,
+              "op": 60,
+              "w": 200,
+              "h": 240,
+              "layers": [
+                {
+                  "ty": 4,
+                  "nm": "outline",
+                  "ind": 1,
+                  "ip": 0,
+                  "op": 61,
+                  "st": 0,
+                  "sr": 1,
+                  "ks": {
+                    "o": {"a": 0, "k": 100},
+                    "r": {"a": 0, "k": 0},
+                    "p": {"a": 0, "k": [0, 0]},
+                    "a": {"a": 0, "k": [0, 0]},
+                    "s": {"a": 0, "k": [100, 100]}
+                  },
+                  "shapes": [
+                    {
+                      "ty": "gr",
+                      "nm": "g",
+                      "it": [
+                        {
+                          "ty": "sh",
+                          "nm": "p",
+                          "ks": {
+                            "a": 0,
+                            "k": {
+                              "c": false,
+                              "v": [[30, 20], [50, 220], [150, 220], [170, 20]],
+                              "i": [[0, 0], [0, 0], [0, 0], [0, 0]],
+                              "o": [[0, 0], [0, 0], [0, 0], [0, 0]]
+                            }
+                          }
+                        },
+                        {
+                          "ty": "st",
+                          "nm": "s",
+                          "c": {"a": 0, "k": [0.45, 0.62, 0.78, 1]},
+                          "o": {"a": 0, "k": 100},
+                          "w": {"a": 0, "k": 7},
+                          "lc": 2,
+                          "lj": 2
+                        },
+                        {
+                          "ty": "tr",
+                          "p": {"a": 0, "k": [0, 0]},
+                          "a": {"a": 0, "k": [0, 0]},
+                          "s": {"a": 0, "k": [100, 100]},
+                          "r": {"a": 0, "k": 0},
+                          "o": {"a": 0, "k": 100}
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "ty": 4,
+                  "nm": "water",
+                  "ind": 2,
+                  "ip": 0,
+                  "op": 61,
+                  "st": 0,
+                  "sr": 1,
+                  "ks": {
+                    "o": {"a": 0, "k": 100},
+                    "r": {"a": 0, "k": 0},
+                    "p": {"a": 0, "k": [0, 0]},
+                    "a": {"a": 0, "k": [0, 0]},
+                    "s": {"a": 0, "k": [100, 100]}
+                  },
+                  "shapes": [
+                    {
+                      "ty": "gr",
+                      "nm": "g",
+                      "it": [
+                        {
+                          "ty": "sh",
+                          "nm": "p",
+                          "ks": {
+                            "a": 1,
+                            "k": [
+                              {
+                                "t": 0,
+                                "s": [
+                                  {
+                                    "c": true,
+                                    "v": [[56, 214], [144, 214], [144, 214], [56, 214]],
+                                    "i": [[0, 0], [0, 0], [0, 0], [0, 0]],
+                                    "o": [[0, 0], [0, 0], [0, 0], [0, 0]]
+                                  }
+                                ],
+                                "o": {"x": 0.33, "y": 0.33},
+                                "i": {"x": 0.67, "y": 0.67}
+                              },
+                              {
+                                "t": 60,
+                                "s": [
+                                  {
+                                    "c": true,
+                                    "v": [[39, 50], [161, 50], [144, 214], [56, 214]],
+                                    "i": [[0, 0], [0, 0], [0, 0], [0, 0]],
+                                    "o": [[0, 0], [0, 0], [0, 0], [0, 0]]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "ty": "fl",
+                          "nm": "f",
+                          "c": {"a": 0, "k": [0.05, 0.65, 0.91, 1]},
+                          "o": {"a": 0, "k": 100},
+                          "r": 1
+                        },
+                        {
+                          "ty": "tr",
+                          "p": {"a": 0, "k": [0, 0]},
+                          "a": {"a": 0, "k": [0, 0]},
+                          "s": {"a": 0, "k": [100, 100]},
+                          "r": {"a": 0, "k": 0},
+                          "o": {"a": 0, "k": 100}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "partyRow",
+            "component": "Row",
+            "justify": "center",
+            "visible": {"@path": "/ui/celebrate"},
+            "children": ["party"]
+          },
+          {
+            "id": "party",
+            "component": "Animation",
+            "width": 264,
+            "height": 264,
+            "loop": false,
+            "description": {"@path": "/i18n/partyLabel"},
+            "onFinish": {"event": {"name": "celebrationDone"}},
+            "source": {
+              "v": "5.7.4",
+              "nm": "party",
+              "fr": 30,
+              "ip": 0,
+              "op": 75,
+              "w": 200,
+              "h": 200,
+              "layers": [
+                {
+                  "ty": 4,
+                  "nm": "check",
+                  "ind": 1,
+                  "ip": 0,
+                  "op": 76,
+                  "st": 0,
+                  "sr": 1,
+                  "ks": {
+                    "o": {"a": 0, "k": 100},
+                    "r": {"a": 0, "k": 0},
+                    "p": {"a": 0, "k": [100, 100]},
+                    "a": {"a": 0, "k": [0, 0]},
+                    "s": {"a": 0, "k": [100, 100]}
+                  },
+                  "shapes": [
+                    {
+                      "ty": "gr",
+                      "nm": "g",
+                      "it": [
+                        {
+                          "ty": "sh",
+                          "nm": "p",
+                          "ks": {
+                            "a": 0,
+                            "k": {
+                              "c": false,
+                              "v": [[-22, 2], [-6, 18], [24, -16]],
+                              "i": [[0, 0], [0, 0], [0, 0]],
+                              "o": [[0, 0], [0, 0], [0, 0]]
+                            }
+                          }
+                        },
+                        {
+                          "ty": "tm",
+                          "nm": "t",
+                          "s": {"a": 0, "k": 0},
+                          "e": {
+                            "a": 1,
+                            "k": [
+                              {
+                                "t": 14,
+                                "s": [0],
+                                "o": {"x": [0.33], "y": [0]},
+                                "i": {"x": [0.67], "y": [1]}
+                              },
+                              {"t": 32, "s": [100]}
+                            ]
+                          },
+                          "o": {"a": 0, "k": 0},
+                          "m": 1
+                        },
+                        {
+                          "ty": "st",
+                          "nm": "s",
+                          "c": {"a": 0, "k": [1, 1, 1, 1]},
+                          "o": {
+                            "a": 1,
+                            "k": [
+                              {
+                                "t": 13,
+                                "s": [0],
+                                "o": {"x": [0.33], "y": [0.33]},
+                                "i": {"x": [0.67], "y": [0.67]}
+                              },
+                              {"t": 15, "s": [100]}
+                            ]
+                          },
+                          "w": {"a": 0, "k": 10},
+                          "lc": 2,
+                          "lj": 2
+                        },
+                        {
+                          "ty": "tr",
+                          "p": {"a": 0, "k": [0, 0]},
+                          "a": {"a": 0, "k": [0, 0]},
+                          "s": {"a": 0, "k": [100, 100]},
+                          "r": {"a": 0, "k": 0},
+                          "o": {"a": 0, "k": 100}
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "ty": 4,
+                  "nm": "disc",
+                  "ind": 2,
+                  "ip": 0,
+                  "op": 76,
+                  "st": 0,
+                  "sr": 1,
+                  "ks": {
+                    "o": {"a": 0, "k": 100},
+                    "r": {"a": 0, "k": 0},
+                    "p": {"a": 0, "k": [100, 100]},
+                    "a": {"a": 0, "k": [0, 0]},
+                    "s": {
+                      "a": 1,
+                      "k": [
+                        {
+                          "t": 0,
+                          "s": [0, 0],
+                          "o": {"x": [0.33], "y": [0]},
+                          "i": {"x": [0.67], "y": [1]}
+                        },
+                        {
+                          "t": 12,
+                          "s": [115, 115],
+                          "o": {"x": [0.33], "y": [0]},
+                          "i": {"x": [0.67], "y": [1]}
+                        },
+                        {"t": 18, "s": [100, 100]}
+                      ]
+                    }
+                  },
+                  "shapes": [
+                    {
+                      "ty": "gr",
+                      "nm": "g",
+                      "it": [
+                        {
+                          "ty": "el",
+                          "nm": "e",
+                          "p": {"a": 0, "k": [0, 0]},
+                          "s": {"a": 0, "k": [92, 92]}
+                        },
+                        {
+                          "ty": "fl",
+                          "nm": "f",
+                          "c": {"a": 0, "k": [0.09, 0.64, 0.29, 1]},
+                          "o": {"a": 0, "k": 100},
+                          "r": 1
+                        },
+                        {
+                          "ty": "tr",
+                          "p": {"a": 0, "k": [0, 0]},
+                          "a": {"a": 0, "k": [0, 0]},
+                          "s": {"a": 0, "k": [100, 100]},
+                          "r": {"a": 0, "k": 0},
+                          "o": {"a": 0, "k": 100}
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "ty": 4,
+                  "nm": "confetti",
+                  "ind": 3,
+                  "ip": 0,
+                  "op": 76,
+                  "st": 0,
+                  "sr": 1,
+                  "ks": {
+                    "o": {
+                      "a": 1,
+                      "k": [
+                        {
+                          "t": 8,
+                          "s": [0],
+                          "o": {"x": [0.33], "y": [0.33]},
+                          "i": {"x": [0.67], "y": [0.67]}
+                        },
+                        {
+                          "t": 12,
+                          "s": [100],
+                          "o": {"x": [0.33], "y": [0.33]},
+                          "i": {"x": [0.67], "y": [0.67]}
+                        },
+                        {
+                          "t": 45,
+                          "s": [100],
+                          "o": {"x": [0.33], "y": [0.33]},
+                          "i": {"x": [0.67], "y": [0.67]}
+                        },
+                        {"t": 65, "s": [0]}
+                      ]
+                    },
+                    "r": {
+                      "a": 1,
+                      "k": [
+                        {
+                          "t": 8,
+                          "s": [0],
+                          "o": {"x": [0.2], "y": [0.6]},
+                          "i": {"x": [0.4], "y": [1]}
+                        },
+                        {"t": 65, "s": [50]}
+                      ]
+                    },
+                    "p": {"a": 0, "k": [100, 100]},
+                    "a": {"a": 0, "k": [0, 0]},
+                    "s": {
+                      "a": 1,
+                      "k": [
+                        {
+                          "t": 8,
+                          "s": [40, 40],
+                          "o": {"x": [0.2], "y": [0.6]},
+                          "i": {"x": [0.4], "y": [1]}
+                        },
+                        {"t": 50, "s": [100, 100]}
+                      ]
+                    }
+                  },
+                  "shapes": [
+                    {
+                      "ty": "gr",
+                      "nm": "blue",
+                      "it": [
+                        {
+                          "ty": "el",
+                          "nm": "a",
+                          "p": {"a": 0, "k": [0, -82]},
+                          "s": {"a": 0, "k": [13, 13]}
+                        },
+                        {
+                          "ty": "el",
+                          "nm": "b",
+                          "p": {"a": 0, "k": [71, 41]},
+                          "s": {"a": 0, "k": [13, 13]}
+                        },
+                        {
+                          "ty": "el",
+                          "nm": "c",
+                          "p": {"a": 0, "k": [-71, 41]},
+                          "s": {"a": 0, "k": [13, 13]}
+                        },
+                        {
+                          "ty": "fl",
+                          "nm": "f",
+                          "c": {"a": 0, "k": [0.05, 0.65, 0.91, 1]},
+                          "o": {"a": 0, "k": 100},
+                          "r": 1
+                        },
+                        {
+                          "ty": "tr",
+                          "p": {"a": 0, "k": [0, 0]},
+                          "a": {"a": 0, "k": [0, 0]},
+                          "s": {"a": 0, "k": [100, 100]},
+                          "r": {"a": 0, "k": 0},
+                          "o": {"a": 0, "k": 100}
+                        }
+                      ]
+                    },
+                    {
+                      "ty": "gr",
+                      "nm": "amber",
+                      "it": [
+                        {
+                          "ty": "el",
+                          "nm": "a",
+                          "p": {"a": 0, "k": [0, 82]},
+                          "s": {"a": 0, "k": [10, 10]}
+                        },
+                        {
+                          "ty": "el",
+                          "nm": "b",
+                          "p": {"a": 0, "k": [71, -41]},
+                          "s": {"a": 0, "k": [10, 10]}
+                        },
+                        {
+                          "ty": "el",
+                          "nm": "c",
+                          "p": {"a": 0, "k": [-71, -41]},
+                          "s": {"a": 0, "k": [10, 10]}
+                        },
+                        {
+                          "ty": "fl",
+                          "nm": "f",
+                          "c": {"a": 0, "k": [0.96, 0.62, 0.04, 1]},
+                          "o": {"a": 0, "k": 100},
+                          "r": 1
+                        },
+                        {
+                          "ty": "tr",
+                          "p": {"a": 0, "k": [0, 0]},
+                          "a": {"a": 0, "k": [0, 0]},
+                          "s": {"a": 0, "k": [100, 100]},
+                          "r": {"a": 0, "k": 0},
+                          "o": {"a": 0, "k": 100}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "count",
+            "component": "Heading",
+            "level": 2,
+            "text": {"@path": "/view/label"},
+            "style": {"textAlign": "center"}
+          },
+          {
+            "id": "startRow",
+            "component": "Row",
+            "justify": "center",
+            "align": "center",
+            "visible": {"@path": "/view/isEmpty"},
+            "children": ["drop", "startText"],
+            "style": {"gap": "sm"}
+          },
+          {
+            "id": "drop",
+            "component": "Animation",
+            "width": 40,
+            "height": 40,
+            "source": {
+              "v": "5.7.4",
+              "nm": "drop",
+              "fr": 30,
+              "ip": 0,
+              "op": 45,
+              "w": 100,
+              "h": 100,
+              "layers": [
+                {
+                  "ty": 4,
+                  "nm": "drop",
+                  "ind": 1,
+                  "ip": 0,
+                  "op": 46,
+                  "st": 0,
+                  "sr": 1,
+                  "ks": {
+                    "o": {
+                      "a": 1,
+                      "k": [
+                        {
+                          "t": 0,
+                          "s": [100],
+                          "o": {"x": [0.33], "y": [0.33]},
+                          "i": {"x": [0.67], "y": [0.67]}
+                        },
+                        {
+                          "t": 18,
+                          "s": [100],
+                          "o": {"x": [0.33], "y": [0.33]},
+                          "i": {"x": [0.67], "y": [0.67]}
+                        },
+                        {"t": 22, "s": [0]}
+                      ]
+                    },
+                    "r": {"a": 0, "k": 0},
+                    "p": {
+                      "a": 1,
+                      "k": [
+                        {"t": 0, "s": [50, 14], "o": {"x": 0.6, "y": 0}, "i": {"x": 0.9, "y": 0.8}},
+                        {"t": 20, "s": [50, 76]}
+                      ]
+                    },
+                    "a": {"a": 0, "k": [0, 0]},
+                    "s": {"a": 0, "k": [100, 100]}
+                  },
+                  "shapes": [
+                    {
+                      "ty": "gr",
+                      "nm": "g",
+                      "it": [
+                        {
+                          "ty": "el",
+                          "nm": "e",
+                          "p": {"a": 0, "k": [0, 0]},
+                          "s": {"a": 0, "k": [20, 26]}
+                        },
+                        {
+                          "ty": "fl",
+                          "nm": "f",
+                          "c": {"a": 0, "k": [0.05, 0.65, 0.91, 1]},
+                          "o": {"a": 0, "k": 100},
+                          "r": 1
+                        },
+                        {
+                          "ty": "tr",
+                          "p": {"a": 0, "k": [0, 0]},
+                          "a": {"a": 0, "k": [0, 0]},
+                          "s": {"a": 0, "k": [100, 100]},
+                          "r": {"a": 0, "k": 0},
+                          "o": {"a": 0, "k": 100}
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "ty": 4,
+                  "nm": "ripple",
+                  "ind": 2,
+                  "ip": 0,
+                  "op": 46,
+                  "st": 0,
+                  "sr": 1,
+                  "ks": {
+                    "o": {
+                      "a": 1,
+                      "k": [
+                        {
+                          "t": 18,
+                          "s": [0],
+                          "o": {"x": [0.33], "y": [0.33]},
+                          "i": {"x": [0.67], "y": [0.67]}
+                        },
+                        {
+                          "t": 21,
+                          "s": [100],
+                          "o": {"x": [0.33], "y": [0.33]},
+                          "i": {"x": [0.67], "y": [0.67]}
+                        },
+                        {"t": 43, "s": [0]}
+                      ]
+                    },
+                    "r": {"a": 0, "k": 0},
+                    "p": {"a": 0, "k": [50, 82]},
+                    "a": {"a": 0, "k": [0, 0]},
+                    "s": {
+                      "a": 1,
+                      "k": [
+                        {
+                          "t": 18,
+                          "s": [20, 20],
+                          "o": {"x": [0.2], "y": [0.6]},
+                          "i": {"x": [0.4], "y": [1]}
+                        },
+                        {"t": 43, "s": [100, 100]}
+                      ]
+                    }
+                  },
+                  "shapes": [
+                    {
+                      "ty": "gr",
+                      "nm": "g",
+                      "it": [
+                        {
+                          "ty": "el",
+                          "nm": "e",
+                          "p": {"a": 0, "k": [0, 0]},
+                          "s": {"a": 0, "k": [84, 24]}
+                        },
+                        {
+                          "ty": "st",
+                          "nm": "s",
+                          "c": {"a": 0, "k": [0.05, 0.65, 0.91, 1]},
+                          "o": {"a": 0, "k": 100},
+                          "w": {"a": 0, "k": 6},
+                          "lc": 2,
+                          "lj": 2
+                        },
+                        {
+                          "ty": "tr",
+                          "p": {"a": 0, "k": [0, 0]},
+                          "a": {"a": 0, "k": [0, 0]},
+                          "s": {"a": 0, "k": [100, 100]},
+                          "r": {"a": 0, "k": 0},
+                          "o": {"a": 0, "k": 100}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {"id": "startText", "component": "Text", "text": {"@path": "/i18n/start"}},
+          {
+            "id": "done",
+            "component": "Callout",
+            "tone": "success",
+            "title": {"@path": "/i18n/doneTitle"},
+            "message": {"@path": "/i18n/doneText"},
+            "visible": {"@path": "/view/showDone"}
+          },
+          {
+            "id": "drinkButton",
+            "component": "Button",
+            "child": "drinkLabel",
+            "variant": "primary",
+            "size": "large",
+            "visible": {"@path": "/view/canDrink"},
+            "action": {"event": {"name": "drink"}}
+          },
+          {"id": "drinkLabel", "component": "Text", "text": {"@path": "/i18n/drink"}},
+          {
+            "id": "undoButton",
+            "component": "Button",
+            "child": "undoLabel",
+            "variant": "borderless",
+            "visible": {"@path": "/view/hasAny"},
+            "action": {"event": {"name": "undo"}}
+          },
+          {"id": "undoLabel", "component": "Text", "text": {"@path": "/i18n/undo"}}
+        ]
+      }
+    }
+  },
+  "defaultLanguage": "en",
+  "strings": {
+    "en": {
+      "meta.name": "Water Tracker",
+      "meta.description": "Tap to log a glass of water and watch a Lottie glass fill up to 8 a day. The count stays on the device.",
+      "screen.today.title": "Water Tracker",
+      "screen.today.description": "Count the glasses you drank today.",
+      "heading": "Today's water",
+      "glasses": "glasses",
+      "glassLabel": "Glass that fills as you drink",
+      "partyLabel": "Goal reached",
+      "start": "Start the day with your first glass.",
+      "doneTitle": "Goal reached",
+      "doneText": "You drank 8 glasses today. The count starts again tomorrow.",
+      "drink": "I drank a glass",
+      "undo": "Undo last glass"
+    },
+    "tr": {
+      "meta.name": "Su Takibi",
+      "meta.description": "Her bardakta dokun, Lottie bardağın günde 8 bardağa kadar dolduğunu izle. Sayı cihazda kalır.",
+      "screen.today.title": "Su Takibi",
+      "screen.today.description": "Bugün içtiğin bardakları say.",
+      "heading": "Bugünkü suyun",
+      "glasses": "bardak",
+      "glassLabel": "İçtikçe dolan su bardağı",
+      "partyLabel": "Hedef tamamlandı",
+      "start": "Güne ilk bardağınla başla.",
+      "doneTitle": "Hedef tamam",
+      "doneText": "Bugün 8 bardak su içtin. Yarın sayaç sıfırdan başlar.",
+      "drink": "Bir bardak içtim",
+      "undo": "Son bardağı geri al"
+    },
+    "es": {
+      "meta.name": "Control de agua",
+      "meta.description": "Toca por cada vaso y mira cómo se llena un vaso Lottie hasta 8 al día. El conteo queda en el dispositivo.",
+      "screen.today.title": "Control de agua",
+      "screen.today.description": "Cuenta los vasos que has bebido hoy.",
+      "heading": "Tu agua de hoy",
+      "glasses": "vasos",
+      "glassLabel": "Vaso que se llena a medida que bebes",
+      "partyLabel": "Objetivo cumplido",
+      "start": "Empieza el día con tu primer vaso.",
+      "doneTitle": "Objetivo cumplido",
+      "doneText": "Hoy has bebido 8 vasos. Mañana el conteo empieza de cero.",
+      "drink": "He bebido un vaso",
+      "undo": "Deshacer el último vaso"
+    }
+  }
+}

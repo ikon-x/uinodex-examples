@@ -1,0 +1,445 @@
+{
+  "nodexVersion": "1",
+  "id": "parking-assistant",
+  "name": "Parking Assistant",
+  "description": "Save your car's GPS spot on a live map with directions, attach a floor/pillar photo, run a parking meter countdown and keep a private note log on your device.",
+  "icon": {"glyph": "locationOn", "color": "#2563EB"},
+  "version": 1,
+  "screens": {
+    "park": {
+      "title": "Parking Assistant",
+      "description": "Pin your spot, attach a pillar photo, start a meter countdown and navigate back.",
+      "actions": {
+        "clearSpot": {"onSuccess": {"set": {"/spot/location": "null"}, "haptic": "selection"}},
+        "selectDuration": {
+          "onSuccess": {
+            "set": {
+              "/meter/total": "data.ui.duration.size() > 0 && data.ui.duration[0] == '30m' ? 1800 : (data.ui.duration.size() > 0 && data.ui.duration[0] == '2h' ? 7200 : (data.ui.duration.size() > 0 && data.ui.duration[0] == '4h' ? 14400 : 3600))",
+              "/meter/remaining": "data.ui.duration.size() > 0 && data.ui.duration[0] == '30m' ? 1800 : (data.ui.duration.size() > 0 && data.ui.duration[0] == '2h' ? 7200 : (data.ui.duration.size() > 0 && data.ui.duration[0] == '4h' ? 14400 : 3600))",
+              "/ui/expired": "false"
+            },
+            "stopTimers": ["meter"],
+            "resetTimers": ["meter"],
+            "haptic": "selection"
+          }
+        },
+        "startMeter": {
+          "onSuccess": {
+            "set": {
+              "/meter/remaining": "data.meter.remaining <= 0 ? data.meter.total : data.meter.remaining",
+              "/ui/expired": "false"
+            },
+            "startTimers": ["meter"],
+            "haptic": "light"
+          }
+        },
+        "pauseMeter": {"onSuccess": {"stopTimers": ["meter"], "haptic": "light"}},
+        "resetMeter": {
+          "onSuccess": {
+            "set": {"/meter/remaining": "data.meter.total", "/ui/expired": "false"},
+            "stopTimers": ["meter"],
+            "resetTimers": ["meter"],
+            "haptic": "selection"
+          }
+        },
+        "tick": {
+          "onSuccess": {
+            "set": {"/meter/remaining": "data.meter.remaining > 1 ? data.meter.remaining - 1 : 0"},
+            "run": [{"action": "expireMeter", "when": "data.meter.remaining <= 1"}]
+          }
+        },
+        "expireMeter": {
+          "onSuccess": {"set": {"/ui/expired": "true"}, "stopTimers": ["meter"], "haptic": "warning"}
+        },
+        "saveNote": {
+          "when": "data.form.note != ''",
+          "onSuccess": {
+            "prepend": {
+              "/memory/history": "{'id': uuid, 'note': data.form.note, 'date': localDate(now), 'duration': data.ui.duration.size() > 0 ? data.ui.duration[0] : '1h'}"
+            },
+            "reset": ["/form"],
+            "haptic": "success"
+          }
+        },
+        "clearHistory": {
+          "confirm": {"message": "data.i18n.clearMessage"},
+          "onSuccess": {"reset": ["/memory/history"], "haptic": "selection"}
+        }
+      },
+      "computed": {
+        "/view/hasLocation": "has(data.spot.location) && data.spot.location != null",
+        "/view/noLocation": "!has(data.spot.location) || data.spot.location == null",
+        "/view/hasPhoto": "has(data.spot.photo) && data.spot.photo != null",
+        "/view/hrs": "int(data.meter.remaining / 3600)",
+        "/view/mins": "int((data.meter.remaining % 3600) / 60)",
+        "/view/secs": "data.meter.remaining % 60",
+        "/view/clock": "(data.view.hrs > 0 ? string(data.view.hrs) + ':' : '') + (data.view.mins < 10 ? '0' : '') + string(data.view.mins) + ':' + (data.view.secs < 10 ? '0' : '') + string(data.view.secs)",
+        "/view/elapsed": "data.meter.total - data.meter.remaining",
+        "/view/isRunning": "data.timers.meter.running",
+        "/view/isStopped": "!data.timers.meter.running",
+        "/view/hasHistory": "data.memory.history.size() > 0"
+      },
+      "timers": {"meter": {"action": "tick", "intervalMs": 1000, "autoStart": false}},
+      "surface": {
+        "catalogId": "https://uinodex.app/catalogs/v1/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "head",
+              "sub",
+              "locationCard",
+              "photoCard",
+              "meterCard",
+              "expiredNotice",
+              "noteCard",
+              "historyHead",
+              "historyList",
+              "clearBtn"
+            ]
+          },
+          {"id": "head", "component": "Heading", "level": 1, "text": {"@path": "/i18n/meta.name"}},
+          {
+            "id": "sub",
+            "component": "Text",
+            "variant": "caption",
+            "text": {"@path": "/i18n/subtitle"}
+          },
+          {"id": "locationCard", "component": "Card", "child": "locationCol"},
+          {
+            "id": "locationCol",
+            "component": "Column",
+            "children": ["locationTitle", "locBtn", "savedHint", "spotMap", "clearSpotBtn"]
+          },
+          {
+            "id": "locationTitle",
+            "component": "Heading",
+            "level": 3,
+            "text": {"@path": "/i18n/locationTitle"}
+          },
+          {
+            "id": "locBtn",
+            "component": "LocationButton",
+            "visible": {"@path": "/view/noLocation"},
+            "label": {"@path": "/i18n/pinLocation"},
+            "value": {"@path": "/spot/location"}
+          },
+          {
+            "id": "savedHint",
+            "component": "Callout",
+            "tone": "success",
+            "visible": {"@path": "/view/hasLocation"},
+            "message": {"@path": "/i18n/directionsHint"}
+          },
+          {
+            "id": "spotMap",
+            "component": "Map",
+            "visible": {"@path": "/view/hasLocation"},
+            "zoom": 17,
+            "height": 240,
+            "directions": true,
+            "showUserLocation": true,
+            "description": {"@path": "/i18n/mapTitle"},
+            "markers": [
+              {
+                "id": "car",
+                "latitude": {"@path": "/spot/location/latitude"},
+                "longitude": {"@path": "/spot/location/longitude"},
+                "title": {"@path": "/i18n/carPin"}
+              }
+            ]
+          },
+          {
+            "id": "clearSpotBtn",
+            "component": "Button",
+            "variant": "default",
+            "icon": "refresh",
+            "visible": {"@path": "/view/hasLocation"},
+            "child": "clearSpotText",
+            "action": {"event": {"name": "clearSpot"}}
+          },
+          {"id": "clearSpotText", "component": "Text", "text": {"@path": "/i18n/updateSpot"}},
+          {"id": "photoCard", "component": "Card", "child": "photoCol"},
+          {
+            "id": "photoCol",
+            "component": "Column",
+            "children": ["photoTitle", "photoBtn", "spotImage"]
+          },
+          {
+            "id": "photoTitle",
+            "component": "Heading",
+            "level": 3,
+            "text": {"@path": "/i18n/photoTitle"}
+          },
+          {
+            "id": "photoBtn",
+            "component": "PhotoPicker",
+            "label": {"@path": "/i18n/addPhoto"},
+            "value": {"@path": "/spot/photo"}
+          },
+          {
+            "id": "spotImage",
+            "component": "Image",
+            "visible": {"@path": "/view/hasPhoto"},
+            "url": {"@path": "/spot/photo/uri"},
+            "fit": "cover"
+          },
+          {"id": "meterCard", "component": "Card", "child": "meterCol"},
+          {
+            "id": "meterCol",
+            "component": "Column",
+            "align": "center",
+            "children": ["meterTitle", "durationPicker", "meterGauge", "meterControls"]
+          },
+          {
+            "id": "meterTitle",
+            "component": "Heading",
+            "level": 3,
+            "text": {"@path": "/i18n/meterTitle"}
+          },
+          {
+            "id": "durationPicker",
+            "component": "ChoicePicker",
+            "label": {"@path": "/i18n/durationLabel"},
+            "displayStyle": "chips",
+            "variant": "mutuallyExclusive",
+            "options": [
+              {"label": {"@path": "/i18n/dur30m"}, "value": "30m"},
+              {"label": {"@path": "/i18n/dur1h"}, "value": "1h"},
+              {"label": {"@path": "/i18n/dur2h"}, "value": "2h"},
+              {"label": {"@path": "/i18n/dur4h"}, "value": "4h"}
+            ],
+            "value": {"@path": "/ui/duration"},
+            "onChange": {"event": {"name": "selectDuration"}}
+          },
+          {
+            "id": "meterGauge",
+            "component": "Gauge",
+            "variant": "ring",
+            "size": 190,
+            "min": 0,
+            "max": {"@path": "/meter/total"},
+            "value": {"@path": "/view/elapsed"},
+            "valueText": {"@path": "/view/clock"},
+            "label": {"@path": "/i18n/remainingLabel"}
+          },
+          {
+            "id": "meterControls",
+            "component": "Row",
+            "children": ["startBtn", "pauseBtn", "resetBtn"]
+          },
+          {
+            "id": "startBtn",
+            "component": "Button",
+            "variant": "primary",
+            "icon": "play",
+            "weight": 1,
+            "visible": {"@path": "/view/isStopped"},
+            "child": "startText",
+            "action": {"event": {"name": "startMeter"}}
+          },
+          {"id": "startText", "component": "Text", "text": {"@path": "/i18n/start"}},
+          {
+            "id": "pauseBtn",
+            "component": "Button",
+            "variant": "secondary",
+            "icon": "pause",
+            "weight": 1,
+            "visible": {"@path": "/view/isRunning"},
+            "child": "pauseText",
+            "action": {"event": {"name": "pauseMeter"}}
+          },
+          {"id": "pauseText", "component": "Text", "text": {"@path": "/i18n/pause"}},
+          {
+            "id": "resetBtn",
+            "component": "Button",
+            "variant": "default",
+            "icon": "refresh",
+            "child": "resetText",
+            "action": {"event": {"name": "resetMeter"}}
+          },
+          {"id": "resetText", "component": "Text", "text": {"@path": "/i18n/reset"}},
+          {
+            "id": "expiredNotice",
+            "component": "Callout",
+            "tone": "warning",
+            "title": {"@path": "/i18n/expiredTitle"},
+            "message": {"@path": "/i18n/expiredMessage"},
+            "visible": {"@path": "/ui/expired"}
+          },
+          {"id": "noteCard", "component": "Card", "child": "noteCol"},
+          {"id": "noteCol", "component": "Column", "children": ["noteInput", "saveNoteBtn"]},
+          {
+            "id": "noteInput",
+            "component": "TextField",
+            "label": {"@path": "/i18n/noteLabel"},
+            "placeholder": {"@path": "/i18n/notePlaceholder"},
+            "clearable": true,
+            "value": {"@path": "/form/note"}
+          },
+          {
+            "id": "saveNoteBtn",
+            "component": "Button",
+            "variant": "secondary",
+            "icon": "bookmark",
+            "child": "saveNoteText",
+            "action": {"event": {"name": "saveNote"}}
+          },
+          {"id": "saveNoteText", "component": "Text", "text": {"@path": "/i18n/saveNote"}},
+          {
+            "id": "historyHead",
+            "component": "Heading",
+            "level": 3,
+            "visible": {"@path": "/view/hasHistory"},
+            "text": {"@path": "/i18n/historyTitle"}
+          },
+          {
+            "id": "historyList",
+            "component": "List",
+            "visible": {"@path": "/view/hasHistory"},
+            "children": {"path": "/memory/history", "componentId": "historyRow"}
+          },
+          {
+            "id": "historyRow",
+            "component": "ListItem",
+            "leadingIcon": "locationOn",
+            "title": {"@path": "note"},
+            "subtitle": {"@path": "date"},
+            "trailingBadge": {"@path": "duration"},
+            "chevron": false
+          },
+          {
+            "id": "clearBtn",
+            "component": "Button",
+            "variant": "borderless",
+            "visible": {"@path": "/view/hasHistory"},
+            "child": "clearText",
+            "action": {"event": {"name": "clearHistory"}}
+          },
+          {"id": "clearText", "component": "Text", "text": {"@path": "/i18n/clearHistory"}}
+        ],
+        "dataModel": {
+          "spot": {"location": null, "photo": null},
+          "form": {"note": ""},
+          "ui": {"duration": ["1h"], "expired": false},
+          "meter": {"total": 3600, "remaining": 3600}
+        }
+      }
+    }
+  },
+  "start": "park",
+  "strings": {
+    "en": {
+      "meta.name": "Parking Assistant",
+      "meta.description": "Save your car's GPS spot on a live map with directions, attach a floor/pillar photo, run a parking meter countdown and keep a private note log on your device.",
+      "screen.park.title": "Parking Assistant",
+      "screen.park.description": "Pin your spot, attach a pillar photo, start a meter countdown and navigate back.",
+      "subtitle": "Save your GPS spot once, then tap the pin on the map for directions back to your car.",
+      "locationTitle": "Parking location",
+      "pinLocation": "Save parking location",
+      "directionsHint": "Location saved. Tap the pin on the map below for directions back to your car.",
+      "updateSpot": "Reset location",
+      "mapTitle": "Parked car location",
+      "carPin": "My parked car",
+      "photoTitle": "Floor / pillar photo",
+      "addPhoto": "Add floor or pillar photo",
+      "meterTitle": "Parking meter",
+      "durationLabel": "Paid duration",
+      "dur30m": "30 min",
+      "dur1h": "1 hour",
+      "dur2h": "2 hours",
+      "dur4h": "4 hours",
+      "remainingLabel": "Remaining",
+      "start": "Start",
+      "pause": "Pause",
+      "reset": "Reset",
+      "expiredTitle": "Parking time is up",
+      "expiredMessage": "Check your parking meter or head back to your car.",
+      "noteLabel": "Floor, zone or pillar note",
+      "notePlaceholder": "e.g. Level B2 · Pillar C4 · Near north elevator",
+      "saveNote": "Save spot note",
+      "historyTitle": "Past parking notes",
+      "clearHistory": "Clear parking history",
+      "clearTitle": "Clear parking history?",
+      "clearMessage": "All saved parking notes on this device will be removed."
+    },
+    "tr": {
+      "meta.name": "Park Yeri",
+      "meta.description": "Aracınızın GPS konumunu yol tarifli canlı haritada işaretleyin, kat/sütun fotoğrafı ekleyin, otopark süresi geri sayımı başlatın. Tüm veriler cihazda kalır.",
+      "screen.park.title": "Park Yeri",
+      "screen.park.description": "Konum işaretleyin, kat/sütun fotoğrafı ekleyin, süreyi takip edin ve araca yol tarifi alın.",
+      "subtitle": "Park konumunu tek dokunuşla kaydedin, dönüşte haritadaki pinden araca yol tarifi alın.",
+      "locationTitle": "Park konumu",
+      "pinLocation": "Park konumunu kaydet",
+      "directionsHint": "Konum kaydedildi. Aracınıza yol tarifi almak için aşağıdaki haritada pine dokunun.",
+      "updateSpot": "Konumu sıfırla / yeniden al",
+      "mapTitle": "Park edilen araç konumu",
+      "carPin": "Park ettiğim araç",
+      "photoTitle": "Kat / sütun fotoğrafı",
+      "addPhoto": "Kat veya sütun fotoğrafı ekle",
+      "meterTitle": "Otopark sayacı",
+      "durationLabel": "Süre",
+      "dur30m": "30 dk",
+      "dur1h": "1 saat",
+      "dur2h": "2 saat",
+      "dur4h": "4 saat",
+      "remainingLabel": "Kalan süre",
+      "start": "Başlat",
+      "pause": "Duraklat",
+      "reset": "Sıfırla",
+      "expiredTitle": "Otopark süresi doldu",
+      "expiredMessage": "Süreyi uzatmayı veya aracınıza dönmeyi unutmayın.",
+      "noteLabel": "Kat, blok veya sütun notu",
+      "notePlaceholder": "Örn. -2. Kat · C4 sütunu · Kuzey asansör yanı",
+      "saveNote": "Park notunu kaydet",
+      "historyTitle": "Önceki park notları",
+      "clearHistory": "Park geçmişini temizle",
+      "clearTitle": "Park geçmişi silinsin mi?",
+      "clearMessage": "Bu cihazda kayıtlı tüm park notları silinecek."
+    },
+    "es": {
+      "meta.name": "Aparcamiento",
+      "meta.description": "Guarda la ubicación GPS de tu coche en un mapa con indicaciones, añade una foto de la planta/columna y controla el tiempo de parquímetro. Todo en tu dispositivo.",
+      "screen.park.title": "Aparcamiento",
+      "screen.park.description": "Marca tu plaza, añade una foto, inicia el temporizador y vuelve con indicaciones.",
+      "subtitle": "Guarda tu ubicación GPS en un toque y toca el pin del mapa para abrir indicaciones.",
+      "locationTitle": "Ubicación del aparcamiento",
+      "pinLocation": "Guardar ubicación GPS",
+      "directionsHint": "Ubicación guardada. Toca el pin en el mapa para abrir indicaciones hacia tu coche.",
+      "updateSpot": "Restablecer ubicación",
+      "mapTitle": "Ubicación del coche",
+      "carPin": "Mi coche aparcado",
+      "photoTitle": "Foto de planta / columna",
+      "addPhoto": "Añadir foto de planta o columna",
+      "meterTitle": "Parquímetro",
+      "durationLabel": "Duración",
+      "dur30m": "30 min",
+      "dur1h": "1 hora",
+      "dur2h": "2 horas",
+      "dur4h": "4 horas",
+      "remainingLabel": "Restante",
+      "start": "Iniciar",
+      "pause": "Pausar",
+      "reset": "Reiniciar",
+      "expiredTitle": "Tiempo agotado",
+      "expiredMessage": "Revisa tu parquímetro o vuelve a tu coche.",
+      "noteLabel": "Nota de planta, zona o columna",
+      "notePlaceholder": "Ej. Planta -2 · Columna C4 · Junto al ascensor",
+      "saveNote": "Guardar nota",
+      "historyTitle": "Notas anteriores",
+      "clearHistory": "Borrar historial",
+      "clearTitle": "¿Borrar historial de aparcamiento?",
+      "clearMessage": "Se eliminarán todas las notas guardadas en este dispositivo."
+    }
+  },
+  "defaultLanguage": "en",
+  "memory": {
+    "history": {
+      "description": "Past parking notes (floor, pillar, garage name and date)",
+      "default": [],
+      "maxItems": 100
+    }
+  },
+  "connections": {}
+}
